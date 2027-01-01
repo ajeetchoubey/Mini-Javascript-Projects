@@ -173,3 +173,9 @@ aside{scroll-padding-top:12px}
 
 @media(min-width:801px){aside{overscroll-behavior:contain}}
 @media(max-width:800px) and (max-height:740px){body:has(#lesson:not([hidden])) article{height:360px}body.focus:has(#lesson:not([hidden])) article{height:100dvh}}
+#examples{gap:10px}
+#tryHindi{padding:3px 9px;border-radius:8px;background:var(--tint);font-size:14px}
+#hindiTools{margin-top:11px;color:var(--muted);font-size:12px}
+#matchDialog{width:390px;color:#20202c}
+#matchDialog p{font-size:14px}
+#pad{width:100%;display:block;touch-action:none;cursor:crosshair;border-radius:12px;box-shadow:inset 0 0 0 1px #deddea;background:linear-gradient(transparent 24%,#dce5fc 24%,#dce5fc 24.6%,transparent 24.6%,transparent 78%,#dce5fc 78%,#dce5fc 78.6%,transparent 78.6%),#fafbff}

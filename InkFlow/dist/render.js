@@ -1,6 +1,7 @@
 import {writer} from './model.js';
 import {clean,keywords} from './timing.js';
 import {sketch} from './illustrations.js';
+import {aksharWriter} from './akshar.js';
 let measure;
 function wordGlyph(token){
   if(typeof document!=='undefined'){
@@ -18,6 +19,7 @@ export function layout(s){
   const scale=s.size/20*(doc?.49:tall?.71:1),gap=scale*36;
   const margin=W*(s.paper===1&&!s.board?.108:.075),limit=W-margin*2;
   const letter=writer(s.seed,s.style);
+  let hindi;
   let index=0,line={items:[],width:0},spaces=0;
   const lines=[];
   function newline(){lines.push(line);line={items:[],width:0};spaces=0}
@@ -29,8 +31,14 @@ export function layout(s){
     if(/^\s/.test(token)){spaces+=token.length*10*scale;continue}
     const id=words.length;
     words.push({token});
-    // Shape each Devanagari word as a whole to preserve conjuncts and vowels.
-    const chars=/[\u0900-\u097f]/u.test(token)?[wordGlyph(token)]:Array.from(token,c=>letter(c,index++));
+    const chars=[];
+    for(const run of token.match(/[\u0900-\u097f\u200c\u200d]+|[^\u0900-\u097f\u200c\u200d]+/gu)){
+      if(/[\u0900-\u097f]/u.test(run)){
+        hindi??=aksharWriter(s.seed,s.style);
+        const strokes=hindi(run,index++,limit/scale);
+        chars.push(...(strokes||[wordGlyph(run)]));
+      }else for(const c of run)chars.push(letter(c,index++));
+    }
     for(let j=0;j<chars.length;j++)if(chars[j].width*scale>limit)chars[j]={...chars[j],width:limit/scale};
     const width=chars.reduce((v,c)=>v+c.width*scale,0);
     if(line.width+spaces+width>limit && line.width)newline();

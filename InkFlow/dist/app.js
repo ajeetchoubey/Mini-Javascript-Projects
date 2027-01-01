@@ -1,3 +1,5 @@
+import {loadAkshar} from './akshar.js';
+import {bindPad} from './match.js';
 import {initialize,writer} from './model.js';
 import {layout,render} from './render.js';
 import {download,pdf,format,record} from './export.js';
@@ -27,6 +29,8 @@ const icons={
 const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="'+(['play','pause'].includes(name)?'currentColor':'none')+'"><path d="'+icons[name]+'"/></svg>';
 document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)));
 const examples=['Big dreams start\nwith small steps.','One day at a time.','Notes for tomorrow\n1. Water the plants\n2. Call a friend\n3. Start a new book','Hello, world!','Make something\nbeautiful today.'];
+const hindiExamples=['छोटे कदमों से ही\nबड़े सपने पूरे होते हैं।','शिक्षा से मिलती है\nसोचने की आज़ादी।','आज हम Physics सीखेंगे।\nविषय है गुरुत्वाकर्षण।'];
+let hindiExample=0,haveAtlas=false,showingHindi=false;
 const palette={'Blue':'#2845b8','Black':'#202332','Violet':'#7950db','Ruby':'#e44f63','Orange':'#ef9136','Teal':'#139b80'};
 const styleSeeds=[6,5,0],text=$('text'),canvas=$('paper'),ctx=canvas.getContext('2d');
 let s,book,num=0,zoom=1,progress=1,playing=false,frame,example=0,timer,editing,busy=false;
@@ -111,7 +115,10 @@ function update(){
   if(take)$('voiceInfo').textContent=time(take.duration)+' · '+(video?(s.text===take.original?'Synced to speech':'Edited · approximate timing'):'Narration in Animation mode');
   document.querySelector('.speed').hidden=s.narrated;$('synced').hidden=!s.narrated;
   $('synced').textContent=take&&s.text!==take.original?'Edited':'Synced';
-  $('sample').hidden=!!take;
+  $('examples').hidden=!!take;
+  const hasHindi=haveAtlas&&/[\u0900-\u097f]/u.test(s.text);
+  $('hindiTools').hidden=!hasHindi;
+  if(hasHindi!==showingHindi){showingHindi=hasHindi;samples()}
   active('ratios',Number(s.tall));
   $('count').textContent=text.value.length+' / 4000';
   $('sizeOut').textContent=s.size+' px';$('thickOut').textContent=s.thick+' px';
@@ -132,7 +139,7 @@ function update(){
   const invalid=next.H>10000||next.pages.length>80;
   const fallback=next.pages.some(page=>page.strokes.some(item=>item.fallback));
   $('warning').hidden=!invalid&&!fallback;
-  $('warning').textContent=invalid?(s.mode===0?'Image too tall. Switch to Notebook or reduce the text size.':'Keep your export under 81 pages.'):'Some characters use a system font. Handwriting works best in English.';
+  $('warning').textContent=invalid?(s.mode===0?'Image too tall. Switch to Notebook or reduce the text size.':'Keep your export under 81 pages.'):'Some words use a system font to preserve unsupported characters.';
   $('export').disabled=busy||invalid||!s.text.trim();
   if(invalid){ctx.clearRect(0,0,canvas.width,canvas.height);$('resolution').textContent='Too much text';$('pager').hidden=true;document.querySelector('.controls').hidden=true;return}
   book=next;
@@ -151,7 +158,7 @@ function reset(){
   $('board').value='';$('sketch').value='none';$('emphasis').value='off';
   $('terms').value='';$('labels').value='Idea, Action, Result';
   s={mode:0,tall:false,style:0,ink:palette.Blue,seed:styleSeeds[0],align:1,paper:1,decor:true};
-  example=num=0;zoom=1;text.value=examples[0];$('size').value=74;$('thick').value=2;$('color').value=s.ink;$('speed').value=1;update();
+  example=num=hindiExample=0;zoom=1;text.value=examples[0];$('size').value=74;$('thick').value=2;$('color').value=s.ink;$('speed').value=1;update();
 }
 function bind(){
   setupVoice(clip=>{
@@ -184,6 +191,15 @@ function bind(){
   });
   group('styles',i=>{s.style=i;s.seed=styleSeeds[i];update()});
   group('align',i=>{s.align=i;update()});group('papers',i=>{s.paper=i;update()});
+  $('tryHindi').onclick=()=>{
+    if(take)return;
+    text.value=hindiExamples[hindiExample++%hindiExamples.length];
+    num=0;update();
+  };
+  bindPad(({seed,style})=>{
+    s.style=style;s.seed=seed;update();
+    toast('Closest style applied to the page.');
+  });
   $('sample').onclick=()=>{if(take){toast('Remove narration before switching examples.');return}example=(example+1)%examples.length;text.value=examples[example];num=0;update()};
   $('shuffle').onclick=()=>{s.seed=(s.seed+1+Math.floor(Math.random()*999999))%1000001;update()};
   $('decor').onclick=()=>{s.decor=!s.decor;update()};
@@ -225,14 +241,24 @@ function bind(){
 }
 function samples(){
   document.querySelectorAll('#styles canvas').forEach((el,i)=>{
-    const sample=layout({text:'Aa',seed:styleSeeds[i],style:i,size:56,thick:2.1,align:1,paper:4,mode:0,ink:'#252638'});
-    const cx=el.getContext('2d');cx.translate(85-720,38-450);
+    const sample=layout({text:showingHindi?'कल':'Aa',seed:styleSeeds[i],style:i,size:56,thick:2.1,align:1,paper:4,mode:0,ink:'#252638'});
+    const cx=el.getContext('2d');cx.setTransform(1,0,0,1,85-720,38-450);
     render(cx,sample,{paper:4},0);
   });
 }
 try{
   const response=await fetch('./weights.txt');
   if(!response.ok)throw Error('Missing weights');
-  initialize(await response.text());samples();bind();reset();
+  initialize(await response.text());
+  try{
+    const pack=await fetch('./akshar.txt');
+    if(!pack.ok)throw Error('Missing Akshar data');
+    await loadAkshar(await pack.text());
+    haveAtlas=true;
+  }catch(error){console.warn('Using system Hindi text',error)}
+  samples();bind();reset();
+  if(new URLSearchParams(location.search).get('lang')==='hi'){
+    $('tryHindi').click();$('lang').value='hi';
+  }
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }catch(error){console.error(error);$('warning').hidden=false;$('warning').textContent='Could not start InkFlow. Refresh the page to retry.'}

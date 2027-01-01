@@ -1,0 +1,6 @@
+numpy==2.3.5
+pillow==13.0.0
+scikit-image==0.26.0
+scipy==1.17.0
+freetype-py==2.5.1
+uharfbuzz==0.57.0

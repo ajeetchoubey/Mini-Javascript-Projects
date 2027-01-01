@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
 <title>Free Voice &amp; Text to Handwriting Converter | InkFlow</title>
-<meta name="description" content="Turn speech or text into handwriting. Record a narrated lesson with TinyASR, create a vertical video or export a handwritten PNG or PDF in your browser.">
+<meta name="description" content="Turn Hindi and English speech or text into handwriting. Record a narrated lesson with TinyASR, create a vertical video or export a handwritten PNG or PDF in your browser.">
 <link rel="canonical" href="https://ajeetchoubey.github.io/inkflow/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:site_name" content="InkFlow">
@@ -32,7 +32,7 @@
   "browserRequirements": "Requires JavaScript and HTML Canvas. Video export requires MediaRecorder.",
   "inLanguage": "en",
   "offers": {"@type":"Offer","price":"0","priceCurrency":"INR"},
-  "featureList": ["On-device voice transcription", "Narration-synced handwriting", "Vertical lesson videos", "Handwritten text images", "Transparent PNG backgrounds", "Printable A4 notebook PDFs", "Stroke-by-stroke handwriting videos"]
+  "featureList": ["Hindi handwriting", "Handwriting style matching", "On-device voice transcription", "Narration-synced handwriting", "Vertical lesson videos", "Handwritten text images", "Transparent PNG backgrounds", "Printable A4 notebook PDFs", "Stroke-by-stroke handwriting videos"]
 }
 </script>
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
@@ -51,7 +51,7 @@
 </div>
 <div id="voiceInfo" hidden></div>
 <section class="entry">
-<div class="row"><label for="text">Your text</label><button class="accent" id="sample" data-i="shuffle">Try example</button></div>
+<div class="row"><label for="text">Your text</label><div class="group" id="examples"><button class="accent" id="tryHindi" lang="hi" aria-label="Try Hindi">हिंदी</button><button class="accent" id="sample" data-i="shuffle">Try example</button></div></div>
 <div class="input"><textarea id="text" placeholder="Type your message here…" maxlength="4000" spellcheck="false"></textarea>
 <div class="row"><div class="align" id="align"><button title="Align left" aria-label="Align left" data-i="left"></button><button title="Center" aria-label="Center" data-i="center"></button><button title="Align right" aria-label="Align right" data-i="right"></button></div><span id="count"></span></div></div>
 <p id="warning" hidden></p>
@@ -68,6 +68,7 @@
 <section>
 <div class="row"><h2>Handwriting</h2><button id="shuffle" class="accent" data-i="dice">Shuffle</button></div>
 <div id="styles"><button><canvas width="170" height="76"></canvas>Natural</button><button><canvas width="170" height="76"></canvas>Slanted</button><button><canvas width="170" height="76"></canvas>Bold</button></div>
+<div class="row" id="hindiTools" hidden><span>Akshar · Hindi</span><button id="matchOpen" class="accent">Match my writing</button></div>
 </section>
 <section class="pen">
 <h2>Ink color</h2>
@@ -115,12 +116,19 @@
 <p><strong>Animation</strong> writes out your message stroke by stroke. For silent videos, choose a speed. Press Play to preview it, then export a 720p video. Keep this tab open while it records. Your browser determines whether you get MP4 or WebM.</p>
 <h2>Common questions</h2>
 <details><summary>Is InkFlow free to use?</summary><p>Yes. Create and download handwritten notes without an account or watermark.</p></details>
-<details><summary>Which languages can I use?</summary><p>The handwriting model draws English letters and digits. InkFlow also draws common punctuation. Other characters use a system font, and some scripts may appear disconnected.</p></details>
+<details><summary>Which languages can I use?</summary><p>InkFlow draws English and Hindi. Try हिंदी for a sample. Akshar combines <a href="akshar-credits.txt">Kalam stroke paths and a trained style model</a>. Some rare combinations and other scripts use a system font. For best results, check spelling and spacing before exporting.</p></details>
 <details><summary>Where does my text go?</summary><p>InkFlow processes your text in this browser. It does not upload your notes. Download your work before you refresh or close this tab.</p></details>
 <details><summary>How does transcription work?</summary><p><a href="https://github.com/dkaraush/tinyasr">Telegram TinyASR</a> provides the speech engine and models under <a href="tinyasr-license.txt">Apache 2.0</a>. Voice detection uses <a href="silero-license.txt">Silero VAD (MIT)</a>. Your browser can cache these downloads. Recordings stay in memory and are cleared when you reload. Review names, numbers and mixed-language text before exporting.</p></details>
 <a href="#studio">Back to InkFlow</a>
 </footer>
 
+<dialog id="matchDialog" aria-labelledby="matchTitle">
+<div class="row"><h2 id="matchTitle">Match my writing</h2><button id="matchClose" data-i="close" aria-label="Close matching"></button></div>
+<p id="matchHelp" aria-live="polite">Draw क with your finger, mouse or pen.</p>
+<canvas id="pad" width="600" height="430" aria-label="Drawing pad for the Hindi letter क"></canvas>
+<p>InkFlow compares the shape with 288 samples and applies the closest style to your page. Your sketch stays on this device.</p>
+<div class="row"><button id="matchClear">Clear</button><button class="primary" id="matchApply" disabled>Apply style</button></div>
+</dialog>
 <dialog id="voiceDialog" aria-labelledby="vt">
 <div class="row"><h2 id="vt">Voice to handwriting</h2><button id="closeVoice" data-i="close" aria-label="Close narration"></button></div>
 <p>Record or choose up to 3 minutes of speech. Your audio stays on this device.</p>
@@ -136,7 +144,7 @@
 </div>
 <p id="voiceMessage" role="status" aria-live="polite"></p>
 <div id="review" hidden><label for="transcript">Check the transcript</label><textarea id="transcript" maxlength="4000" spellcheck="false"></textarea><small>Using this take replaces the editor text. Edited words use estimated timing.</small></div>
-<small id="voiceHint">First use downloads about 36 MB from GitHub. TinyASR then runs locally. Hindi uses a system font.</small>
+<small id="voiceHint">First use downloads about 36 MB from GitHub. TinyASR then runs locally. Hindi handwriting uses Akshar.</small>
 <button class="primary" id="process" disabled>Transcribe</button>
 </dialog>
 <dialog id="confirm"><h2>Reset studio?</h2><p>This will replace your text and restore the original settings.</p><form method="dialog"><button>Cancel</button><button class="primary" value="yes">Reset</button></form></dialog>
