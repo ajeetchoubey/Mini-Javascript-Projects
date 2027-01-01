@@ -1,4 +1,4 @@
-import {render} from './render.js';
+import {render} from './render.js?v=ak1';
 export function download(blob,file){
   if(!blob?.size) throw Error('No export data');
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;

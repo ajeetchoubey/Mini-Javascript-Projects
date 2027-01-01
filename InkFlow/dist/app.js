@@ -1,8 +1,8 @@
 import {loadAkshar} from './akshar.js';
 import {bindPad} from './match.js';
 import {initialize,writer} from './model.js';
-import {layout,render} from './render.js';
-import {download,pdf,format,record} from './export.js';
+import {layout,render} from './render.js?v=ak1';
+import {download,pdf,format,record} from './export.js?v=ak1';
 import {timeline} from './timing.js';
 import {setupVoice} from './voice.js';
 let take=null,sync=null,context,source,boardInk='#f6f8ef',paperInk='#2845b8',epoch=0;
