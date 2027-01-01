@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>InkFlow · Handwriting Studio</title><meta name="description" content="Create handwritten notes, printable PDFs and animated lettering right in your browser.">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+</head><body>
+<header>
+<div class="brand"><img src="icon.svg" alt="" width="38" height="38">InkFlow</div>
+<nav aria-label="Output mode" id="modes"><button data-i="photo" aria-pressed="true">Image</button><button data-i="book">Notebook</button><button data-i="film">Animation</button></nav>
+<div class="actions"><button id="reset" title="Reset studio" aria-label="Reset studio" data-i="reset"></button><button id="export" data-i="download" disabled><span id="action">Export PNG</span></button></div>
+</header>
+<main>
+<aside>
+<section class="entry">
+<div class="row"><label for="text">Your text</label><button class="accent" id="sample" data-i="shuffle">Try example</button></div>
+<div class="input"><textarea id="text" placeholder="Type your message here…" maxlength="4000" spellcheck="false"></textarea>
+<div class="row"><div class="align" id="align"><button title="Align left" aria-label="Align left" data-i="left"></button><button title="Center" aria-label="Center" data-i="center"></button><button title="Align right" aria-label="Align right" data-i="right"></button></div><span id="count"></span></div></div>
+<p id="warning" hidden></p>
+</section>
+<section>
+<div class="row"><h2>Handwriting</h2><button id="shuffle" class="accent" data-i="dice">Shuffle</button></div>
+<div id="styles"><button><canvas width="170" height="76"></canvas>Natural</button><button><canvas width="170" height="76"></canvas>Slanted</button><button><canvas width="170" height="76"></canvas>Bold</button></div>
+</section>
+<section class="pen">
+<h2>Ink color</h2>
+<div id="palette"><label class="custom" title="Custom ink"><input id="color" type="color" aria-label="Custom ink" value="#2548b5"></label></div>
+<div class="row"><label for="size">Text size</label><output id="sizeOut"></output></div>
+<input type="range" min="24" max="104" step="2" id="size">
+<div class="row"><label for="thick">Pen thickness</label><output id="thickOut"></output></div>
+<input type="range" min="1" max="6" step=".25" id="thick">
+</section>
+<section class="papers">
+<h2>Paper</h2>
+<div id="papers"><button><i></i>Plain</button><button><i></i>Ruled</button><button><i></i>Grid</button><button><i></i>Dotted</button><button id="clear"><i></i>Clear</button></div>
+</section>
+</aside>
+<article>
+<div class="tools row">
+<div class="preview"><span></span>Live preview</div>
+<div class="group"><button id="decor" data-i="stars" aria-pressed="true">Doodles</button><div class="divider"></div><button data-i="expand" title="Focus mode" aria-label="Focus mode" id="focus"></button></div>
+</div>
+<div class="stage"><div id="sheet"><canvas id="paper" aria-label="Handwriting preview"></canvas></div></div>
+<div class="below row">
+<span id="resolution"></span>
+<div id="pager" hidden><button data-i="prev" aria-label="Previous page" id="prev"></button><span id="page"></span><button data-i="next" aria-label="Next page" id="next"></button></div>
+<div class="zoom"><button id="minus" aria-label="Zoom out" data-i="minus"></button><button id="fit" title="Fit to screen">100%</button><button id="plus" aria-label="Zoom in" data-i="plus"></button></div>
+</div>
+<div class="controls">
+<button id="play" data-i="play" aria-label="Play handwriting"></button>
+<button id="replay" data-i="reset" aria-label="Replay" title="Replay"></button>
+<time id="elapsed">0:00</time><input type="range" min="0" max="1000" value="1000" id="scrub" aria-label="Animation position"><time id="duration">0:00</time>
+<div class="divider"></div>
+<label class="speed"><select id="speed" aria-label="Playback and export speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select><span data-i="down"></span></label>
+</div>
+</article>
+</main>
+<dialog id="confirm"><h2>Reset studio?</h2><p>This will replace your text and restore the original settings.</p><form method="dialog"><button>Cancel</button><button class="primary" value="yes">Reset</button></form></dialog>
+<dialog id="busy"><h2>Exporting animation</h2><p>Keep this tab open while your video records.</p><progress max="1" value="0"></progress><form method="dialog"><button>Cancel</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script></body></html>
