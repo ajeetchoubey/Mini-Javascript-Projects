@@ -36,36 +36,58 @@ export async function pdf(book,s){
   push('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
   return new Blob(buf,{type:'application/pdf'});
 }
-export function format(){
+export function format(audio=false){
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return null;
-  return ['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const types=audio?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm']:['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp8','video/webm'];
+  return types.find(t=>MediaRecorder.isTypeSupported(t));
 }
-export async function record(canvas,draw,duration,dialog){
-  const type=format();
-  if(!type)throw Error('This browser cannot record video. Try Chrome or Safari.');
+export async function record(canvas,draw,duration,dialog,audio){
+  const type=format(!!audio);
+  if(!type)throw Error('This browser cannot record video. Try a recent Chrome or Safari.');
+  let recorder,context,track,clock,interrupted=false;
   const stream=canvas.captureStream(30),chunks=[];
-  let recorder;
+  function background(){if(document.hidden){interrupted=true;dialog.close()}}
   try{
-    recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5000000});
-    const result=new Promise((resolve,reject)=>{
+    if(audio){
+      context=new AudioContext();
+      await context.resume();
+      const mix=context.createMediaStreamDestination();
+      track=context.createBufferSource();track.buffer=audio;track.connect(mix);
+      stream.addTrack(mix.stream.getAudioTracks()[0]);
+    }
+    recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5000000,audioBitsPerSecond:128000});
+    let failure;
+    const result=new Promise(resolve=>{
       recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
       recorder.onstop=()=>resolve(new Blob(chunks,{type}));
-      recorder.onerror=e=>reject(e.error||Error('Recording failed'));
+      recorder.onerror=e=>{failure=e.error||Error('Recording failed');resolve(null)};
     });
     const bar=dialog.querySelector('progress');
-    bar.value=0;dialog.showModal();draw(0);recorder.start(500);
-    const start=performance.now();
-    while(dialog.open&&recorder.state==='recording'){
-      const t=(performance.now()-start)/1000;
+    bar.value=0;dialog.showModal();
+    document.addEventListener('visibilitychange',background);
+    draw(0);recorder.start(500);
+    if(track){
+      const start=context.currentTime+.10;
+      track.start(start);clock=()=>context.currentTime-start;
+    }else{
+      const start=performance.now();clock=()=>(performance.now()-start)/1000;
+    }
+    while(dialog.open&&recorder.state==='recording'&&!failure){
+      const t=Math.max(0,clock());
       draw(Math.min(1,t/duration));bar.value=t/duration;
-      if(t>duration+.75)break;
-      await new Promise(resolve=>setTimeout(resolve,32));
+      if(t>duration+.65)break;
+      await new Promise(resolve=>setTimeout(resolve,30));
     }
     if(recorder.state==='recording')recorder.stop();
     const blob=await result;
+    if(failure)throw failure;
+    if(interrupted)throw Error('Recording stopped. Keep InkFlow visible during export.');
     if(dialog.open)download(blob,'InkFlow.'+(type.includes('mp4')?'mp4':'webm'));
   }finally{
+    document.removeEventListener('visibilitychange',background);
+    if(recorder?.state==='recording')recorder.stop();
     stream.getTracks().forEach(t=>t.stop());
+    if(context)await context.close();
     if(dialog.open)dialog.close();
   }
 }

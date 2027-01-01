@@ -1,8 +1,16 @@
 import {initialize,writer} from './model.js';
 import {layout,render} from './render.js';
 import {download,pdf,format,record} from './export.js';
+import {timeline} from './timing.js';
+import {setupVoice} from './voice.js';
+let take=null,sync=null,context,source,boardInk='#f6f8ef',paperInk='#2845b8',epoch=0;
 const $=id=>document.getElementById(id);
 const icons={
+  mic:'M8 6a4 4 0 1 1 8 0v6a4 4 0 1 1-8 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3 M9 22h6',
+  upload:'M12 15V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
+  close:'M6 6l12 12M18 6 6 18',
+  wide:'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2z',
+  tall:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2z M10 19h4',
   photo:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2 M3 17l5-5 5 5 3-3 5 5 M14 8a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0',
   book:'M5 3h13q2 0 2 2v14q0 2-2 2H5z M9 3v18 M3 7h3 M3 12h3 M3 17h3 M12.5 8h4',
   film:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2 M10 8l6 4-6 4z',
@@ -38,12 +46,13 @@ function fit(){
   $('fit').textContent=Math.round(zoom*100)+'%';
   $('minus').disabled=zoom<=.5;$('plus').disabled=zoom>=3;
 }
-function duration(){return Math.max(.5,book.total/(1450*Number($('speed').value)))}
+function duration(){return sync?take.duration:Math.max(.5,book.total/(1450*Number($('speed').value)))}
 function draw(value=progress){
   progress=value;
-  if(s.mode===2)num=Math.max(0,book.pages.findIndex(p=>p.end+1e-6>=progress*book.total));
+  const distance=sync?sync.distance(progress*take.duration):progress*book.total;
+  if(s.mode===2)num=Math.max(0,book.pages.findIndex(p=>p.end+1e-6>=distance));
   const page=book.pages[num];
-  const portion=s.mode===2?(progress*book.total-page.start)/page.length:progress;
+  const portion=s.mode===2?(distance-page.start)/page.length:progress;
   render(ctx,book,s,num,portion);
   $('scrub').value=progress*1000;gradient($('scrub'));
   const total=duration();
@@ -53,23 +62,57 @@ function draw(value=progress){
   $('prev').disabled=num===0;$('next').disabled=num===book.pages.length-1;
 }
 function stop(){
-  cancelAnimationFrame(frame);playing=false;
+  epoch++;cancelAnimationFrame(frame);playing=false;
+  if(source){source.stop();source.disconnect();source=null}
   $('play').innerHTML=icon('play');$('play').setAttribute('aria-label','Play handwriting');
 }
-function play(start=progress){
+async function play(start=progress){
   stop();playing=true;
   if(start>=1)start=0;
   $('play').innerHTML=icon('pause');$('play').setAttribute('aria-label','Pause');
-  const then=performance.now();
+  const token=epoch;
+  let elapsed;
+  if(sync){
+    try{
+      context??=new AudioContext();await context.resume();
+      if(epoch!==token)return;
+      source=context.createBufferSource();source.buffer=take.audio;source.connect(context.destination);
+      const begin=context.currentTime;
+      source.start(begin,Math.min(take.duration-.001,start*take.duration));
+      elapsed=()=>context.currentTime-begin;
+    }catch{stop();toast('Could not play narration. Check your browser audio settings.');return}
+  }else{
+    const then=performance.now();elapsed=()=>(performance.now()-then)/1000;
+  }
   function tick(now){
-    draw(Math.min(1,start+Math.max(0,now-then)/1000/duration()));
+    draw(Math.min(1,start+Math.max(0,elapsed())/duration()));
     if(progress<1)frame=requestAnimationFrame(tick);else stop();
   }
-  tick(then);
+  tick();
 }
 function update(){
   clearTimeout(editing);stop();
   s.text=text.value;s.size=Number($('size').value);s.thick=Number($('thick').value);
+  const video=s.mode===2;
+  const board=video?$('board').value:'';
+  if(!!s.board!==!!board){
+    if(board){paperInk=s.ink;s.ink=boardInk}else{boardInk=s.ink;s.ink=paperInk}
+    $('color').value=s.ink;
+  }
+  Object.assign(s,{board,narrated:video&&!!take,sketch:video?$('sketch').value:'none',
+    emphasis:video?$('emphasis').value:'off',terms:$('terms').value,labels:$('labels').value});
+  $('lesson').hidden=!video;
+  $('terms').hidden=s.emphasis==='off';
+  $('flowEdit').hidden=s.sketch!=='flow';
+  document.querySelector('.papers').hidden=!!board;
+  $('decor').hidden=s.sketch!=='none';
+  $('voiceTitle').textContent=take?'Replace narration':'Add narration';
+  $('detach').hidden=$('voiceInfo').hidden=!take;
+  if(take)$('voiceInfo').textContent=time(take.duration)+' · '+(video?(s.text===take.original?'Synced to speech':'Edited · approximate timing'):'Narration in Animation mode');
+  document.querySelector('.speed').hidden=s.narrated;$('synced').hidden=!s.narrated;
+  $('synced').textContent=take&&s.text!==take.original?'Edited':'Synced';
+  $('sample').hidden=!!take;
+  active('ratios',Number(s.tall));
   $('count').textContent=text.value.length+' / 4000';
   $('sizeOut').textContent=s.size+' px';$('thickOut').textContent=s.thick+' px';
   gradient($('size'));gradient($('thick'));
@@ -78,7 +121,7 @@ function update(){
   $('clear').hidden=s.mode!==0;
   $('sheet').classList.toggle('clear',s.paper===4);
   document.querySelector('.controls').hidden=s.mode===1;
-  $('action').textContent=['Export PNG','Export PDF',format()?.includes('mp4')?'Export MP4':'Export WebM'][s.mode];
+  $('action').textContent=['Export PNG','Export PDF',format(s.narrated)?.includes('mp4')?'Export MP4':'Export WebM'][s.mode];
   Array.from($('palette').children).forEach((b,i)=>{
     const v=Object.values(palette)[i],on=v===s.ink;
     if(v){b.setAttribute('aria-pressed',String(on));b.innerHTML=on?icon('check'):''}
@@ -93,16 +136,39 @@ function update(){
   $('export').disabled=busy||invalid||!s.text.trim();
   if(invalid){ctx.clearRect(0,0,canvas.width,canvas.height);$('resolution').textContent='Too much text';$('pager').hidden=true;document.querySelector('.controls').hidden=true;return}
   book=next;
+  sync=s.narrated?timeline(book,s.text,take.words,take.duration):null;
   num=Math.min(num,book.pages.length-1);
   if(canvas.width!==book.W||canvas.height!==book.H){canvas.width=book.W;canvas.height=book.H}
   $('resolution').textContent=s.mode===1?'A4 · Portrait':book.W+' × '+book.H+' px';
-  fit();draw(1);
+  fit();
+  if(sync&&book.pages.length>1){
+    // Keep the first frame legible before the first playback.
+    draw(0);render(ctx,book,s,0,1);
+  }else draw(1);
 }
 function reset(){
-  s={mode:0,style:0,ink:palette.Blue,seed:styleSeeds[0],align:1,paper:1,decor:true};
+  take=sync=null;paperInk=palette.Blue;boardInk='#f6f8ef';
+  $('board').value='';$('sketch').value='none';$('emphasis').value='off';
+  $('terms').value='';$('labels').value='Idea, Action, Result';
+  s={mode:0,tall:false,style:0,ink:palette.Blue,seed:styleSeeds[0],align:1,paper:1,decor:true};
   example=num=0;zoom=1;text.value=examples[0];$('size').value=74;$('thick').value=2;$('color').value=s.ink;$('speed').value=1;update();
 }
 function bind(){
+  setupVoice(clip=>{
+    const takeBefore=take;take=clip;text.value=take.text;
+    if(s.mode===1)[s.decor,s.align]=s.last;
+    if(!takeBefore){s.decor=false;if($('emphasis').value==='off')$('emphasis').value='highlight'}
+    s.mode=2;if(s.paper===4)s.paper=0;
+    $('size').value=Math.min(60,Number($('size').value));
+    zoom=1;num=0;update();
+    document.querySelector('aside').scrollTop=0;window.scrollTo(0,0);
+    toast('Narration synced. Press Play to preview.');
+  },stop);
+  $('detach').onclick=()=>{stop();take=null;update();toast('Audio removed. Your text is still here.')};
+  group('ratios',i=>{s.tall=!!i;zoom=1;update()});
+  for(const id of ['board','sketch','emphasis'])$(id).onchange=update;
+  for(const id of ['terms','labels'])$(id).oninput=update;
+
   for(const [name,color] of Object.entries(palette)){
     const b=document.createElement('button');b.title=name;b.setAttribute('aria-label',name);
     b.style.background=color;b.style.setProperty('--swatch',color);b.onclick=()=>{s.ink=color;$('color').value=color;update()};
@@ -118,10 +184,10 @@ function bind(){
   });
   group('styles',i=>{s.style=i;s.seed=styleSeeds[i];update()});
   group('align',i=>{s.align=i;update()});group('papers',i=>{s.paper=i;update()});
-  $('sample').onclick=()=>{example=(example+1)%examples.length;text.value=examples[example];num=0;update()};
+  $('sample').onclick=()=>{if(take){toast('Remove narration before switching examples.');return}example=(example+1)%examples.length;text.value=examples[example];num=0;update()};
   $('shuffle').onclick=()=>{s.seed=(s.seed+1+Math.floor(Math.random()*999999))%1000001;update()};
   $('decor').onclick=()=>{s.decor=!s.decor;update()};
-  text.oninput=()=>{clearTimeout(editing);num=0;$('export').disabled=true;editing=setTimeout(update,70)};
+  text.oninput=()=>{stop();clearTimeout(editing);num=0;$('export').disabled=true;editing=setTimeout(update,70)};
   $('size').oninput=$('thick').oninput=update;
   $('minus').onclick=()=>{zoom-=.25;fit()};$('plus').onclick=()=>{zoom+=.25;fit()};
   $('fit').onclick=()=>{zoom=1;fit()};
@@ -135,7 +201,14 @@ function bind(){
   $('play').onclick=()=>playing?stop():play();$('replay').onclick=()=>play(0);
   $('scrub').oninput=e=>{stop();draw(e.target.value/1000)};
   $('speed').onchange=()=>playing?play():draw();
-  function page(delta){stop();num+=delta;draw(s.mode===2?book.pages[num].end/book.total:1)}
+  function page(delta){
+    stop();num+=delta;
+    if(sync){
+      const current=book.pages[num];
+      const last=sync.segments.filter(seg=>seg.from<current.end).at(-1);
+      draw(last?Math.min(1,(last.finish-.0001)/take.duration):0);
+    }else draw(s.mode===2?book.pages[num].end/book.total:1);
+  }
   $('prev').onclick=()=>page(-1);$('next').onclick=()=>page(1);
   $('reset').onclick=()=>{$('confirm').returnValue='';$('confirm').showModal()};
   $('confirm').onclose=()=>{if($('confirm').returnValue==='yes')reset()};
@@ -144,7 +217,7 @@ function bind(){
     try{
       if(s.mode===0)download(await new Promise(resolve=>canvas.toBlob(resolve)),'InkFlow.png');
       else if(s.mode===1)download(await pdf(book,{...s}),'InkFlow.pdf');
-      else await record(canvas,draw,duration(),$('busy'));
+      else await record(canvas,draw,duration(),$('busy'),sync?take.audio:null);
     }catch(err){toast(err.message||'Export failed. Try a shorter note.')}
     finally{busy=false;update()}
   };

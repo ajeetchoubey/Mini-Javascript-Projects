@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
-<title>Free Text to Handwriting Converter | InkFlow</title>
-<meta name="description" content="Turn typed text into handwritten notes, transparent PNGs, printable A4 PDFs or animated videos. Choose your ink, handwriting style and paper for free in InkFlow.">
+<title>Free Voice &amp; Text to Handwriting Converter | InkFlow</title>
+<meta name="description" content="Turn speech or text into handwriting. Record a narrated lesson with TinyASR, create a vertical video or export a handwritten PNG or PDF in your browser.">
 <link rel="canonical" href="https://ajeetchoubey.github.io/inkflow/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:site_name" content="InkFlow">
@@ -32,7 +32,7 @@
   "browserRequirements": "Requires JavaScript and HTML Canvas. Video export requires MediaRecorder.",
   "inLanguage": "en",
   "offers": {"@type":"Offer","price":"0","priceCurrency":"INR"},
-  "featureList": ["Handwritten text images", "Transparent PNG backgrounds", "Printable A4 notebook PDFs", "Stroke-by-stroke handwriting videos"]
+  "featureList": ["On-device voice transcription", "Narration-synced handwriting", "Vertical lesson videos", "Handwritten text images", "Transparent PNG backgrounds", "Printable A4 notebook PDFs", "Stroke-by-stroke handwriting videos"]
 }
 </script>
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
@@ -45,11 +45,25 @@
 </header>
 <main>
 <aside>
+<div class="voiceStrip">
+<button id="voice" data-i="mic"><span id="voiceTitle">Add narration</span></button>
+<button id="detach" data-i="close" aria-label="Remove narration" title="Remove narration" hidden></button>
+</div>
+<div id="voiceInfo" hidden></div>
 <section class="entry">
 <div class="row"><label for="text">Your text</label><button class="accent" id="sample" data-i="shuffle">Try example</button></div>
 <div class="input"><textarea id="text" placeholder="Type your message here…" maxlength="4000" spellcheck="false"></textarea>
 <div class="row"><div class="align" id="align"><button title="Align left" aria-label="Align left" data-i="left"></button><button title="Center" aria-label="Center" data-i="center"></button><button title="Align right" aria-label="Align right" data-i="right"></button></div><span id="count"></span></div></div>
 <p id="warning" hidden></p>
+</section>
+<section id="lesson" hidden>
+<h2>Video style</h2>
+<div id="ratios"><button data-i="wide">Landscape</button><button data-i="tall">Shorts</button></div>
+<label class="setting">Canvas<select id="board"><option value="">Paper</option><option value="green">Chalkboard</option><option value="slate">Midnight</option></select></label>
+<label class="setting">Keywords<select id="emphasis"><option value="off">Off</option><option value="highlight">Highlight</option><option value="underline">Underline</option></select></label>
+<input type="text" class="smallInput" id="terms" aria-label="Custom keywords" placeholder="Auto keywords · type to override" maxlength="140" hidden>
+<label class="setting">Illustration<select id="sketch"><option value="none">None</option><option value="flow">Flow diagram</option><option value="teacher">Stick teacher</option></select></label>
+<div id="flowEdit" hidden><input class="smallInput" id="labels" aria-label="Three comma-separated diagram labels" maxlength="90" value="Idea, Action, Result"><small>Three labels, separated by commas</small></div>
 </section>
 <section>
 <div class="row"><h2>Handwriting</h2><button id="shuffle" class="accent" data-i="dice">Shuffle</button></div>
@@ -85,24 +99,46 @@
 <button id="replay" data-i="reset" aria-label="Replay" title="Replay"></button>
 <time id="elapsed">0:00</time><input type="range" min="0" max="1000" value="1000" id="scrub" aria-label="Animation position"><time id="duration">0:00</time>
 <div class="divider"></div>
-<label class="speed"><select id="speed" aria-label="Playback and export speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select><span data-i="down"></span></label>
+<span id="synced" hidden>Synced</span><label class="speed"><select id="speed" aria-label="Playback and export speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select><span data-i="down"></span></label>
 </div>
 </article>
 </main>
 <footer id="guide">
 <h1>Free text to handwriting converter</h1>
 <p>Paste your text into InkFlow and choose Natural, Slanted or Bold handwriting. Try <strong>Shuffle</strong> for a different version of the same style. Adjust the pen thickness, ink color and size as you watch the preview.</p>
+<h2>Make a narrated handwriting video</h2>
+<p>Choose <strong>Add narration</strong>, select English or Hindi, then record or import audio. Press Transcribe and check the words before using the take. Keep your tab open for the first speech pack download. Speech recognition runs in your browser.</p>
+<p>In Animation, choose Landscape or Shorts. Add a chalkboard, highlight important terms or draw an animated underline. Pick a stick teacher or name the three steps in a flow diagram. Narrated videos play at the speed of your recording. You can remove narration to adjust playback speed.</p>
 <h2>How to save your handwriting</h2>
 <p><strong>Image</strong> saves a PNG. To make a sticker or overlay, choose Clear under Paper and turn off Doodles for just the lettering.</p>
 <p><strong>Notebook</strong> wraps your text onto A4 pages. Pick plain, ruled, grid or dotted paper and export all your pages as one PDF.</p>
-<p><strong>Animation</strong> writes out your message stroke by stroke. Choose a speed, press Play to preview it, then export a 720p video. Keep this tab open while it records. Your browser determines whether you get MP4 or WebM.</p>
+<p><strong>Animation</strong> writes out your message stroke by stroke. For silent videos, choose a speed. Press Play to preview it, then export a 720p video. Keep this tab open while it records. Your browser determines whether you get MP4 or WebM.</p>
 <h2>Common questions</h2>
 <details><summary>Is InkFlow free to use?</summary><p>Yes. Create and download handwritten notes without an account or watermark.</p></details>
 <details><summary>Which languages can I use?</summary><p>The handwriting model draws English letters and digits. InkFlow also draws common punctuation. Other characters use a system font, and some scripts may appear disconnected.</p></details>
 <details><summary>Where does my text go?</summary><p>InkFlow processes your text in this browser. It does not upload your notes. Download your work before you refresh or close this tab.</p></details>
+<details><summary>How does transcription work?</summary><p><a href="https://github.com/dkaraush/tinyasr">Telegram TinyASR</a> provides the speech engine and models under <a href="tinyasr-license.txt">Apache 2.0</a>. Voice detection uses <a href="silero-license.txt">Silero VAD (MIT)</a>. Your browser can cache these downloads. Recordings stay in memory and are cleared when you reload. Review names, numbers and mixed-language text before exporting.</p></details>
 <a href="#studio">Back to InkFlow</a>
 </footer>
 
+<dialog id="voiceDialog" aria-labelledby="vt">
+<div class="row"><h2 id="vt">Voice to handwriting</h2><button id="closeVoice" data-i="close" aria-label="Close narration"></button></div>
+<p>Record or choose up to 3 minutes of speech. Your audio stays on this device.</p>
+<label class="setting">Spoken language<select id="lang"><option value="en">English</option><option value="hi">Hindi</option></select></label>
+<div class="take">
+<button id="record" data-i="mic" class="primary"><span id="micLabel">Record</span></button>
+<button id="upload" data-i="upload">Choose audio</button>
+<input type="file" id="audioFile" accept="audio/*,.mp3,.m4a,.ogg,.wav,.webm,.aac,.flac" hidden>
+</div>
+<div id="clip" hidden>
+<audio id="listen" controls preload="metadata"></audio>
+<div class="row"><span id="filename"></span><a id="saveClip" download="narration.webm">Save audio</a></div>
+</div>
+<p id="voiceMessage" role="status" aria-live="polite"></p>
+<div id="review" hidden><label for="transcript">Check the transcript</label><textarea id="transcript" maxlength="4000" spellcheck="false"></textarea><small>Using this take replaces the editor text. Edited words use estimated timing.</small></div>
+<small id="voiceHint">First use downloads about 36 MB from GitHub. TinyASR then runs locally. Hindi uses a system font.</small>
+<button class="primary" id="process" disabled>Transcribe</button>
+</dialog>
 <dialog id="confirm"><h2>Reset studio?</h2><p>This will replace your text and restore the original settings.</p><form method="dialog"><button>Cancel</button><button class="primary" value="yes">Reset</button></form></dialog>
 <dialog id="busy"><h2>Exporting animation</h2><p>Keep this tab open while your video records.</p><progress max="1" value="0"></progress><form method="dialog"><button>Cancel</button></form></dialog>
 <div id="toast" role="status" hidden></div>

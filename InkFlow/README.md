@@ -6,7 +6,17 @@ A browser-based handwriting studio. Choose a style, shuffle its seed, set ink an
 
 - **Image** exports a 1440 px wide PNG. Choose Clear for transparent paper and turn off Doodles for plain lettering.
 - **Notebook** wraps text and exports all pages in one A4 PDF. Each page is a raster image.
-- **Animation** draws the pen paths in sequence at 1280 × 720. The browser chooses MP4 or WebM via MediaRecorder. Recording takes place in real time. Keep the tab active until it finishes.
+- **Animation** draws the pen paths in sequence at 1280 × 720 or 720 × 1280. The browser chooses MP4 or WebM via MediaRecorder. Recording takes place in real time. Keep the tab active until it finishes.
+
+## Voice lessons
+
+Use **Add narration** to record or import a clip up to three minutes and 48 MiB. Pick English or Hindi, transcribe, review and apply. The audio is held locally until removal or reload. When sharing typed text with others, remember that an attached narration track keeps the original speech even if you edit the transcript.
+
+- TinyASR v10 runs single-threaded in a dedicated Web Worker. The first request downloads the engine, Silero VAD and the language pack (about 35–37 MB total) from GitHub. Assets are pinned to [the upstream revision](https://github.com/dkaraush/tinyasr/tree/caecfc07cc1ebc5cc13337642ae7641c56455a6d), verified against SHA-256 digests and cached when storage permits. Clearing site data removes cached models.
+- Audio is resampled to mono 16 kHz for recognition. Preview and export use the original decoded audio. Each recognized start time anchors a word to the corresponding pen paths. Text edits keep matching word anchors and interpolate the rest. Review names, numbers and mixed-language speech. Devanagari uses word-level system text.
+- Animation mode offers paper, green and dark boards, animated keyword highlighting or underlining, a stick teacher and an editable three-step diagram. Use automatic keyword scoring or enter individual words separated by commas. Narrated export stays at normal speed and may use WebM when MP4 with audio is unavailable.
+- Use a modern browser with WebAssembly SIMD, DecompressionStream, Web Audio and MediaRecorder. HTTPS or localhost is needed for microphone capture. Close or cancel transcription to terminate the worker.
+- [TinyASR](https://github.com/dkaraush/tinyasr) and the speech models are distributed under [Apache 2.0](dist/tinyasr-license.txt). [Silero VAD](https://github.com/snakers4/silero-vad) uses the [MIT license](dist/silero-license.txt).
 
 ## Run locally
 

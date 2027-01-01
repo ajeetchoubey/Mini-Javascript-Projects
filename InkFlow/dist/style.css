@@ -129,3 +129,47 @@ section{padding:14px 0 18px}textarea{height:67px}.input{margin-top:6px}
 #guide a{margin-top:24px}
 .focus{overflow:hidden}
 @media(max-width:800px){#guide{scroll-margin-top:110px;padding-top:34px}}
+.voiceStrip,.take,#ratios,.setting{display:flex;align-items:center;gap:9px}
+.voiceStrip{margin:20px 0 0}
+#voice{flex:1;color:#5d40da;background:#f0edff;border:1px solid #d8d0ff;height:44px;border-radius:11px}
+#voice:hover{background:#e6e0ff}
+#voiceInfo{margin-top:8px;font-size:13px;color:#5a5473;line-height:1.5}
+#voiceDialog{width:440px;max-width:94vw;max-height:92dvh;padding:24px;color:inherit;overscroll-behavior:contain}
+#voiceDialog p,#voiceDialog small,#flowEdit small{font-size:14px;line-height:1.5;color:#666578}
+#voiceDialog p{margin:9px 0 15px}
+.setting{font-size:14px;justify-content:space-between;margin-top:12px}
+.setting select,.smallInput,#transcript{font:inherit;text-align:left;color:#252535;border:1px solid #dedee8;border-radius:8px;background:white;padding:9px 11px;width:100%}
+.setting select{background:white url("data:image/svg+xml,%3Csvg width='14' height='14' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m3 5 4 4 4-4' stroke='%2364657c' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:29px;width:56%;max-width:190px}
+.smallInput{font-size:14px;margin-top:9px}
+.take{margin:18px 0}
+.take button,#ratios button{flex:1;min-height:43px;padding:9px}
+#upload,#ratios button{border:1px solid #dfdfe9}
+#ratios{margin-top:14px}
+#ratios button[aria-pressed=true]{border-color:var(--primary)}
+#record.live{background:#b82743}
+#clip{margin:12px 0}
+#listen{width:100%;height:44px}
+#clip .row{margin:7px 0;font-size:13px;gap:10px;color:var(--muted)}
+#filename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#saveClip{color:var(--primary);flex:none}
+#voiceMessage:empty{display:none}
+#voiceDialog #voiceMessage{color:#5341b6;font-size:14px;font-weight:600}
+#voiceDialog #voiceMessage.error{color:#a62236}
+#transcript{line-height:1.5;margin-top:8px;height:108px}
+#review label{font-weight:600}
+#process{margin-top:18px;width:100%}
+#synced{color:#563ac4;font-size:13px;font-weight:bold}
+#guide details a{margin:0;font-size:inherit}
+aside{scroll-padding-top:12px}
+@media(max-width:800px){
+ .voiceStrip{margin-top:13px}
+ #voiceDialog{padding:18px}
+ .setting select,.smallInput{font-size:16px}
+ .take button{font-size:14px}
+ body:has(#lesson:not([hidden])) article{height:clamp(340px,47dvh,500px)}
+ body.focus:has(#lesson:not([hidden])) article{height:100dvh}
+}
+@media(max-width:380px){.take{flex-wrap:wrap}.take button{min-width:116px}}
+
+@media(min-width:801px){aside{overscroll-behavior:contain}}
+@media(max-width:800px) and (max-height:740px){body:has(#lesson:not([hidden])) article{height:360px}body.focus:has(#lesson:not([hidden])) article{height:100dvh}}
