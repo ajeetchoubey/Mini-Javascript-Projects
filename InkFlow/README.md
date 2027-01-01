@@ -1,5 +1,7 @@
 # InkFlow
 
+[Open InkFlow on GitHub Pages](https://ajeetchoubey.github.io/inkflow/)
+
 A browser-based handwriting studio. Choose a style, shuffle its seed, set ink and paper, then download a file. Text stays in the browser. Reloading clears edits.
 
 - **Image** exports a 1440 px wide PNG. Choose Clear for transparent paper and turn off Doodles for plain lettering.

@@ -1,8 +1,43 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
-<title>InkFlow · Handwriting Studio</title><meta name="description" content="Create handwritten notes, printable PDFs and animated lettering right in your browser.">
+<title>Free Text to Handwriting Converter | InkFlow</title>
+<meta name="description" content="Turn typed text into handwritten notes, transparent PNGs, printable A4 PDFs or animated videos. Choose your ink, handwriting style and paper for free in InkFlow.">
+<link rel="canonical" href="https://ajeetchoubey.github.io/inkflow/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:site_name" content="InkFlow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="InkFlow — Free Text to Handwriting Converter">
+<meta property="og:description" content="Turn your words into handwritten images, printable notebook pages and stroke-by-stroke videos in your browser.">
+<meta property="og:url" content="https://ajeetchoubey.github.io/inkflow/">
+<meta property="og:image" content="https://ajeetchoubey.github.io/inkflow/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="InkFlow handwriting sample on ruled paper reading Big dreams start with small steps.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="InkFlow — Free Text to Handwriting Converter">
+<meta name="twitter:description" content="Create handwritten PNGs, A4 PDFs and animated videos with custom ink and paper.">
+<meta name="twitter:image" content="https://ajeetchoubey.github.io/inkflow/share.png">
+<meta name="twitter:image:alt" content="InkFlow sample with handwritten blue text and a paper plane.">
+<link rel="preload" href="./weights.txt" as="fetch" crossorigin="anonymous">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "InkFlow",
+  "url": "https://ajeetchoubey.github.io/inkflow/",
+  "image": "https://ajeetchoubey.github.io/inkflow/share.png",
+  "description": "Free text to handwriting converter with PNG, multi-page A4 PDF and animated video exports.",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript and HTML Canvas. Video export requires MediaRecorder.",
+  "inLanguage": "en",
+  "offers": {"@type":"Offer","price":"0","priceCurrency":"INR"},
+  "featureList": ["Handwritten text images", "Transparent PNG backgrounds", "Printable A4 notebook PDFs", "Stroke-by-stroke handwriting videos"]
+}
+</script>
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
-</head><body>
+</head><body id="studio">
+<noscript>Enable JavaScript to generate handwriting and export your notes.</noscript>
 <header>
 <div class="brand"><img src="icon.svg" alt="" width="38" height="38">InkFlow</div>
 <nav aria-label="Output mode" id="modes"><button data-i="photo" aria-pressed="true">Image</button><button data-i="book">Notebook</button><button data-i="film">Animation</button></nav>
@@ -32,6 +67,7 @@
 <h2>Paper</h2>
 <div id="papers"><button><i></i>Plain</button><button><i></i>Ruled</button><button><i></i>Grid</button><button><i></i>Dotted</button><button id="clear"><i></i>Clear</button></div>
 </section>
+<a class="guide-link" href="#guide">How to use InkFlow</a>
 </aside>
 <article>
 <div class="tools row">
@@ -53,6 +89,20 @@
 </div>
 </article>
 </main>
+<footer id="guide">
+<h1>Free text to handwriting converter</h1>
+<p>Paste your text into InkFlow and choose Natural, Slanted or Bold handwriting. Try <strong>Shuffle</strong> for a different version of the same style. Adjust the pen thickness, ink color and size as you watch the preview.</p>
+<h2>How to save your handwriting</h2>
+<p><strong>Image</strong> saves a PNG. To make a sticker or overlay, choose Clear under Paper and turn off Doodles for just the lettering.</p>
+<p><strong>Notebook</strong> wraps your text onto A4 pages. Pick plain, ruled, grid or dotted paper and export all your pages as one PDF.</p>
+<p><strong>Animation</strong> writes out your message stroke by stroke. Choose a speed, press Play to preview it, then export a 720p video. Keep this tab open while it records. Your browser determines whether you get MP4 or WebM.</p>
+<h2>Common questions</h2>
+<details><summary>Is InkFlow free to use?</summary><p>Yes. Create and download handwritten notes without an account or watermark.</p></details>
+<details><summary>Which languages can I use?</summary><p>The handwriting model draws English letters and digits. InkFlow also draws common punctuation. Other characters use a system font, and some scripts may appear disconnected.</p></details>
+<details><summary>Where does my text go?</summary><p>InkFlow processes your text in this browser. It does not upload your notes. Download your work before you refresh or close this tab.</p></details>
+<a href="#studio">Back to InkFlow</a>
+</footer>
+
 <dialog id="confirm"><h2>Reset studio?</h2><p>This will replace your text and restore the original settings.</p><form method="dialog"><button>Cancel</button><button class="primary" value="yes">Reset</button></form></dialog>
 <dialog id="busy"><h2>Exporting animation</h2><p>Keep this tab open while your video records.</p><progress max="1" value="0"></progress><form method="dialog"><button>Cancel</button></form></dialog>
 <div id="toast" role="status" hidden></div>

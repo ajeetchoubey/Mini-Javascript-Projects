@@ -117,3 +117,15 @@ section{padding:14px 0 18px}textarea{height:67px}.input{margin-top:6px}
 }
 @media(max-width:800px) and (max-height:720px){article,header{position:static}}
 @media(max-width:380px){#replay{display:none}nav button{font-size:12px}#resolution{font-size:10px}.controls{gap:6px}}
+.guide-link,#guide a{display:inline-block;font-weight:600;font-size:14px;color:var(--primary);text-underline-offset:4px}
+.guide-link{margin:18px 0 25px}
+#guide{border-top:1px solid var(--line);padding:64px max(24px,calc(50% - 370px));line-height:1.7}
+#guide h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em;line-height:1.2;margin:0 0 18px}
+#guide h2{font-size:22px;margin:30px 0 10px;letter-spacing:-.03em}
+#guide p{margin:10px 0 14px;color:#4d4c62}
+#guide strong,#guide summary{font-weight:600;color:#24243a}
+#guide details{padding:14px 0;border-bottom:1px solid var(--line)}
+#guide summary{cursor:pointer}
+#guide a{margin-top:24px}
+.focus{overflow:hidden}
+@media(max-width:800px){#guide{scroll-margin-top:110px;padding-top:34px}}
