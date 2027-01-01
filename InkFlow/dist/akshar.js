@@ -1,3 +1,4 @@
+import {generateGlyph} from './glyphs.js';
 // Akshar • Devanagari stroke rendering. Licensing in akshar-credits.txt.
 import weights from './style-model.js';
 
@@ -7,6 +8,11 @@ export async function loadAkshar(encoded){
   const raw=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   const [marks,bases,tables,edits,runs,strokes]=await new Response(raw).json();
   atlas={marks,bases,tables,edits,runs,strokes};
+  independent.clear();
+  for(const key of [...'कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह०१२३४५६७८९','क्ष','त्र','ज्ञ']){
+    const base=bases[key];
+    if(base.length===2)independent.set(runs[base[0]][0],key);
+  }
 }
 const [W,V]=weights.map(([scale,q])=>Float32Array.from(q,x=>x*scale));
 const clip=x=>Math.max(-2,Math.min(2,x));
@@ -39,6 +45,7 @@ export function sampleStyle(seed){
   return x.map(clip);
 }
 
+const independent=new Map();
 const syllable=/[क-हक़-य़]़?(?:्[क-हक़-य़]़?)*|[अ-औॐ०-९।॥]/uy;
 const vowel=/्|[ािीुूृॄॅेैॉोौ]?[ंँः]?/uy;
 // Never split a conjunct in the middle. Unsupported runs use InkFlow's
@@ -63,7 +70,7 @@ export function shape(text){
   }
   return clusters;
 }
-export function aksharWriter(seed,style){
+export function aksharWriter(seed,style,natural=true){
   const shared=sampleStyle(seed*919+171),pal=[];
   return function draw(text,position,limit){
     const clusters=shape(text);
@@ -92,7 +99,10 @@ export function aksharWriter(seed,style){
       const advance=group.reduce((sum,g)=>sum+g[3]/1000,0);
       if((pen+advance)*sx+3>limit)flush();
       for(const [gid,dx,dy,w] of group){
-        for(const raw of atlas.strokes[gid]){
+        const key=natural&&independent.get(gid);
+        const sampled=key&&w>0&&generateGlyph(key,Array.from({length:5},(_,i)=>
+          clip(.48*shared[i]+.28*local[i]+.85*(rand()-.5))),w);
+        for(const raw of sampled||atlas.strokes[gid]){
           const p=[];
           let headline=true;
           for(let i=0;i<raw.length;i+=2){

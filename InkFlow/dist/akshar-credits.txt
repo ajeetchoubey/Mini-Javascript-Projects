@@ -1,11 +1,12 @@
 Akshar for InkFlow
 
-The style network was trained on character-level measurements from
+The style network and v0.2 character shapes were learned from
 Acharya, S. & Gyawali, P. (2015). Devanagari Handwritten Character Dataset.
 UCI Machine Learning Repository. https://doi.org/10.24432/C5XS53
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Changes include per-class normalization, feature extraction, diffusion
-training and quantization. No original training images are distributed.
+training, optical flow registration, skeleton tracing, principal component
+fitting and quantization. No original training images are distributed.
 
 The Akshar stroke atlas is a modified work derived from Kalam Regular.
 https://github.com/google/fonts/tree/main/ofl/kalam

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
 <title>Free Voice &amp; Text to Handwriting Converter | InkFlow</title>
-<meta name="description" content="Turn Hindi and English speech or text into handwriting. Record a narrated lesson with TinyASR, create a vertical video or export a handwritten PNG or PDF in your browser.">
+<meta name="description" content="Turn Hindi and English speech or text into handwriting using your own pen strokes. Record a narrated lesson with TinyASR, create a vertical video or export a handwritten PNG or PDF in your browser.">
 <link rel="canonical" href="https://ajeetchoubey.github.io/inkflow/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:site_name" content="InkFlow">
@@ -32,10 +32,11 @@
   "browserRequirements": "Requires JavaScript and HTML Canvas. Video export requires MediaRecorder.",
   "inLanguage": "en",
   "offers": {"@type":"Offer","price":"0","priceCurrency":"INR"},
-  "featureList": ["Hindi handwriting", "Handwriting style matching", "On-device voice transcription", "Narration-synced handwriting", "Vertical lesson videos", "Handwritten text images", "Transparent PNG backgrounds", "Printable A4 notebook PDFs", "Stroke-by-stroke handwriting videos"]
+  "softwareVersion": "0.2",
+  "featureList": ["Personal handwriting samples", "Hindi handwriting", "Handwriting style matching", "On-device voice transcription", "Narration-synced handwriting", "Vertical lesson videos", "Handwritten text images", "Transparent PNG backgrounds", "Printable A4 notebook PDFs", "Stroke-by-stroke handwriting videos"]
 }
 </script>
-<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=ak1">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=ak2">
 </head><body id="studio">
 <noscript>Enable JavaScript to generate handwriting and export your notes.</noscript>
 <header>
@@ -68,7 +69,9 @@
 <section>
 <div class="row"><h2>Handwriting</h2><button id="shuffle" class="accent" data-i="dice">Shuffle</button></div>
 <div id="styles"><button><canvas width="170" height="76"></canvas>Natural</button><button><canvas width="170" height="76"></canvas>Slanted</button><button><canvas width="170" height="76"></canvas>Bold</button></div>
-<div class="row" id="hindiTools" hidden><span>Akshar · Hindi</span><button id="matchOpen" class="accent">Match my writing</button></div>
+<button id="myOpen" type="button">My handwriting <span id="myCount">Add samples</span></button>
+<label id="modelBox" class="setting" hidden>Hindi lettering · v0.2<select id="modelChoice"><option value="trained">Handwritten</option><option value="classic">Classic</option></select></label>
+<div class="row" id="hindiTools" hidden><span>Akshar · 0.2</span><button id="matchOpen" class="accent">Match my writing</button></div>
 </section>
 <section class="pen">
 <h2>Ink color</h2>
@@ -107,6 +110,8 @@
 <footer id="guide">
 <h1>Free text to handwriting converter</h1>
 <p>Paste your text into InkFlow and choose Natural, Slanted or Bold handwriting. Try <strong>Shuffle</strong> for a different version of the same style. Adjust the pen thickness, ink color and size as you watch the preview.</p>
+<h2>Write in your own hand</h2>
+<p>In <strong>My handwriting</strong>, enter one word or letter and draw it with your finger, stylus or mouse. Select <strong>Save sample</strong> and close the pad. Type the same word with matching capitalization, or use a saved letter on its own. Full words take priority. A Hindi letter with a vowel mark counts as a separate unit. Save कि separately from क. You can disable your saved strokes to compare styles. Samples stay on this site in the current browser until deleted or site data is cleared.</p>
 <h2>Make a narrated handwriting video</h2>
 <p>Choose <strong>Add narration</strong>, select English or Hindi, then record or import audio. Press Transcribe and check the words before using the take. Keep your tab open for the first speech pack download. Speech recognition runs in your browser.</p>
 <p>In Animation, choose Landscape or Shorts. Add a chalkboard, highlight important terms or draw an animated underline. Pick a stick teacher or name the three steps in a flow diagram. Narrated videos play at the speed of your recording. You can remove narration to adjust playback speed.</p>
@@ -116,12 +121,25 @@
 <p><strong>Animation</strong> writes out your message stroke by stroke. For silent videos, choose a speed. Press Play to preview it, then export a 720p video. Keep this tab open while it records. Your browser determines whether you get MP4 or WebM.</p>
 <h2>Common questions</h2>
 <details><summary>Is InkFlow free to use?</summary><p>Yes. Create and download handwritten notes without an account or watermark.</p></details>
-<details><summary>Which languages can I use?</summary><p>InkFlow draws English and Hindi. Try हिंदी for a sample. Akshar combines <a href="akshar-credits.txt">Kalam stroke paths and a trained style model</a>. Some rare combinations and other scripts use a system font. For best results, check spelling and spacing before exporting.</p></details>
+<details><summary>Which languages can I use?</summary><p>InkFlow draws English and Hindi. Try हिंदी for a sample. Choose Handwritten for shapes learned from real writing or Classic for more uniform letters. <a href="akshar-credits.txt">Akshar</a> uses Kalam for vowel marks, complex combinations and other supporting shapes. Some rare combinations and other scripts use a system font. For best results, check spelling and spacing before exporting.</p></details>
 <details><summary>Where does my text go?</summary><p>InkFlow processes your text in this browser. It does not upload your notes. Download your work before you refresh or close this tab.</p></details>
 <details><summary>How does transcription work?</summary><p><a href="https://github.com/dkaraush/tinyasr">Telegram TinyASR</a> provides the speech engine and models under <a href="tinyasr-license.txt">Apache 2.0</a>. Voice detection uses <a href="silero-license.txt">Silero VAD (MIT)</a>. Your browser can cache these downloads. Recordings stay in memory and are cleared when you reload. Review names, numbers and mixed-language text before exporting.</p></details>
 <a href="#studio">Back to InkFlow</a>
 </footer>
 
+<dialog id="myDialog" aria-labelledby="myTitle">
+<div class="row"><h2 id="myTitle">My handwriting</h2><button id="traceClose" aria-label="Close handwriting" data-i="close"></button></div>
+<p>Save a letter or a whole word. InkFlow will replay your strokes wherever it matches, including in videos.</p>
+<label for="traceLabel">Letter or word</label>
+<input id="traceLabel" class="smallInput" maxlength="36" autocomplete="off" spellcheck="false" placeholder="क, नमस्ते, A or Hello">
+<div class="row"><strong id="writeTarget"></strong><button id="undoTrace">Undo</button><button id="clearTrace">Clear</button></div>
+<canvas width="900" height="368" id="trace" aria-label="Draw your handwriting here"></canvas>
+<div class="row"><button id="deleteTrace" hidden>Delete sample</button><button id="saveTrace" class="primary">Save sample</button></div>
+<div role="status" id="traceStatus"></div>
+<label class="row">Use my saved strokes<input id="enableMine" type="checkbox"></label>
+<div id="mineList"></div>
+<small>Saved in this browser on this site. Anyone using this browser profile can access these samples. Tap a saved sample to change or delete it.</small>
+</dialog>
 <dialog id="matchDialog" aria-labelledby="matchTitle">
 <div class="row"><h2 id="matchTitle">Match my writing</h2><button id="matchClose" data-i="close" aria-label="Close matching"></button></div>
 <p id="matchHelp" aria-live="polite">Draw क with your finger, mouse or pen.</p>
@@ -150,4 +168,4 @@
 <dialog id="confirm"><h2>Reset studio?</h2><p>This will replace your text and restore the original settings.</p><form method="dialog"><button>Cancel</button><button class="primary" value="yes">Reset</button></form></dialog>
 <dialog id="busy"><h2>Exporting animation</h2><p>Keep this tab open while your video records.</p><progress max="1" value="0"></progress><form method="dialog"><button>Cancel</button></form></dialog>
 <div id="toast" role="status" hidden></div>
-<script type="module" src="app.js?v=ak1"></script></body></html>
+<script type="module" src="app.js?v=ak2"></script></body></html>

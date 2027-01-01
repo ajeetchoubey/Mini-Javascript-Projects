@@ -179,3 +179,15 @@ aside{scroll-padding-top:12px}
 #matchDialog{width:390px;color:#20202c}
 #matchDialog p{font-size:14px}
 #pad{width:100%;display:block;touch-action:none;cursor:crosshair;border-radius:12px;box-shadow:inset 0 0 0 1px #deddea;background:linear-gradient(transparent 24%,#dce5fc 24%,#dce5fc 24.6%,transparent 24.6%,transparent 78%,#dce5fc 78%,#dce5fc 78.6%,transparent 78.6%),#fafbff}
+#myOpen{width:100%;border:1px solid #dfdfe9;color:var(--primary);justify-content:space-between;margin-top:12px;padding:9px 12px}
+#myOpen span{font-size:13px;font-weight:400;color:var(--muted)}
+#myDialog{width:510px;max-width:94vw;max-height:92dvh;color:#242431;padding:22px}
+#myDialog p,#myDialog small,#traceStatus{font-size:14px;line-height:1.45;color:var(--muted);margin:8px 0 12px;display:block}
+#myDialog label{font-weight:600;font-size:15px}
+#traceLabel{margin:7px 0 8px;font-size:16px}
+#trace{display:block;width:100%;margin:5px 0 12px;border-radius:12px;cursor:crosshair;touch-action:none;box-shadow:inset 0 0 0 1px #dbdeec;background:linear-gradient(transparent 23%,#d5ddff 23%,#d5ddff 23.6%,transparent 23.6%,transparent 78%,#d5ddff 78%,#d5ddff 78.6%,transparent 78.6%),#fafbff}
+#writeTarget{font-size:14px;margin-right:auto;overflow-wrap:anywhere}
+#saveTrace{margin-left:auto}#deleteTrace{color:#a33737}
+#mineList{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;max-height:100px;overflow:auto}
+#mineList button{border-color:var(--line);padding:5px 10px;overflow-wrap:anywhere;max-width:100%}
+#enableMine{accent-color:var(--primary);width:18px;height:18px}

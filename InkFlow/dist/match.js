@@ -1,4 +1,4 @@
-import {aksharWriter} from './akshar.js';
+import {aksharWriter} from './akshar.js?v=ak2';
 
 // Center a trace without removing its aspect ratio or lean. Sample by path
 // length instead of input event count so pauses do not overweight a point.
@@ -27,19 +27,19 @@ function signature(paths){
   }
   return bins;
 }
-export function closest(trace){
+export function closest(trace,natural=true){
   const target=signature(trace);
   if(!target)return null;
   let best={loss:Infinity};
   for(let style=0;style<3;style++)for(let seed=0;seed<96;seed++){
-    const ref=signature(aksharWriter(seed,style)('क',0,100)[0].paths);
+    const ref=signature(aksharWriter(seed,style,natural)('क',0,100)[0].paths);
     let loss=0;
     for(let j=0;j<ref.length;j++)loss+=(ref[j]-target[j])**2;
     if(loss<best.loss)best={style,seed,loss};
   }
   return best;
 }
-export function bindPad(apply){
+export function bindPad(apply,model){
   const $=id=>document.getElementById(id);
   const dialog=$('matchDialog'),pad=$('pad'),ctx=pad.getContext('2d');
   let paths=[],pointer=null;
@@ -77,7 +77,7 @@ export function bindPad(apply){
   $('matchApply').onclick=()=>{
     const xy=paths.flat(),span=i=>Math.max(...xy.map(p=>p[i]))-Math.min(...xy.map(p=>p[i]));
     if(span(0)<50||span(1)<50){$('matchHelp').textContent='Please draw a larger क in the box.';return}
-    const match=closest(paths);
+    const match=closest(paths,model());
     if(match){dialog.close();apply(match)}
   };
 }

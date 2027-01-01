@@ -1,7 +1,8 @@
+import {sampleGlyph,splitRuns} from './personal.js';
 import {writer} from './model.js';
 import {clean,keywords} from './timing.js';
 import {sketch} from './illustrations.js';
-import {aksharWriter} from './akshar.js';
+import {aksharWriter} from './akshar.js?v=ak2';
 let measure;
 function wordGlyph(token){
   if(typeof document!=='undefined'){
@@ -32,9 +33,12 @@ export function layout(s){
     const id=words.length;
     words.push({token});
     const chars=[];
-    for(const run of token.match(/[\u0900-\u097f\u200c\u200d]+|[^\u0900-\u097f\u200c\u200d]+/gu)){
+    for(const run of splitRuns(token,s.samples)){
+      if(s.samples?.has(run)){
+        chars.push(sampleGlyph(run,s.samples.get(run),limit/scale));index++;continue;
+      }
       if(/[\u0900-\u097f]/u.test(run)){
-        hindi??=aksharWriter(s.seed,s.style);
+        hindi??=aksharWriter(s.seed,s.style,s.glyphs);
         const strokes=hindi(run,index++,limit/scale);
         chars.push(...(strokes||[wordGlyph(run)]));
       }else for(const c of run)chars.push(letter(c,index++));

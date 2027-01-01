@@ -59,9 +59,11 @@ assert.ok(long.pages.length>1);
 assert.ok(long.words.every((w,i)=>w.to>w.from&&(!i||long.words[i-1].to<=w.from)));
 console.log('Voice synchronization, transcript edits, keywords, Shorts and Hindi layout passed');
 
-import {loadAkshar,shape,sampleStyle,aksharWriter} from './dist/akshar.js';
-import {closest} from './dist/match.js';
+import {loadAkshar,shape,sampleStyle,aksharWriter} from './dist/akshar.js?v=ak2';
+import {closest} from './dist/match.js?v=ak2';
 await loadAkshar(readFileSync(new URL('./dist/akshar.txt',import.meta.url),'utf8'));
+import {loadGlyphs,generateGlyph} from "./dist/glyphs.js";
+const classes=await loadGlyphs(readFileSync(new URL("./dist/glyphs.txt",import.meta.url),"utf8"));
 const phrase='नमस्ते दुनिया। शिक्षा विद्यालय पढ़ाई पेड़ हिंदी माँ किताब प्रश्न स्वास्थ्य स्क्रीन राष्ट्र मित्र श्री कृष्ण क्षत्रिय ज्ञान गुरुत्वाकर्षण ०१२३४५६७८९।';
 assert.equal(shape('कि').length,1);
 assert.equal(shape('क्‍ष'),null);
@@ -97,3 +99,24 @@ assert.equal(score.distance(1),voiced.words[1].from);
 assert.ok(score.distance(1.4)>voiced.words[1].from);
 assert.equal(score.distance(2),voiced.total);
 console.log('Akshar strokes, conjuncts, style inference, matching, layout and narration passed');
+import {splitRuns} from './dist/personal.js';
+assert.equal(classes.length,46);
+for(const key of classes){
+  const a=generateGlyph(key,[0,0,0,0,0]);
+  assert.ok(a.length&&a.every(p=>p.length>=4&&p.every(Number.isFinite)),key);
+  assert.notDeepEqual(a,generateGlyph(key,[.8,-1,.6,.3,-.2]),key);
+}
+assert.notDeepEqual(layout({...s,text:'क',glyphs:true}),layout({...s,text:'क',glyphs:false}));
+const trace=[[[0,44],[10,0],[30,43]],[[5,18],[20,17]]];
+const samples=new Map(['क','शिक्षा','A','Hello'].map(x=>[x,trace]));
+assert.deepEqual(splitRuns('शिक्षा।',samples),['शिक्षा','।']);
+assert.deepEqual(splitRuns('किताब',samples),['किताब']);
+assert.deepEqual(splitRuns('BAA',samples),['B','A','A']);
+for(const mode of [0,1,2])for(const text of samples.keys()){
+  const t={...s,text,mode,samples,decor:false};
+  const book=layout(t);
+  assert.equal(book.pages[0].strokes.length,2);
+  assert.deepEqual(book,layout({...t,seed:777}));
+  assert.notDeepEqual(book,layout({...t,samples:null}));
+}
+console.log('All 46 learned shapes, saved samples, script boundaries and output modes passed');

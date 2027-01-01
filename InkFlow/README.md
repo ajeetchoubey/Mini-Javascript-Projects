@@ -8,11 +8,17 @@ A browser-based handwriting studio. Choose a style, shuffle its seed, set ink an
 - **Notebook** wraps text and exports all pages in one A4 PDF. Each page is a raster image.
 - **Animation** draws the pen paths in sequence at 1280 × 720 or 720 × 1280. The browser chooses MP4 or WebM via MediaRecorder. Recording takes place in real time. Keep the tab active until it finishes.
 
+## My handwriting
+
+Choose **My handwriting**, enter a letter or word, draw it in the pad and save. Type the same text to reuse the strokes in the preview and exports. Store up to 160 samples. A whole word wins over its letters. English is case sensitive. Save कि separately from क. Unsampled text uses the selected renderer. Each sample is normalized to the page size, preserving stroke order.
+
+Samples persist in local storage for this browser profile and origin. Other people using that profile can see them. Avoid storing signatures or sensitive text. Select a saved entry to replace or delete it. Clearing site data removes all samples.
+
 ## Hindi handwriting
 
 [Try the Hindi example](https://ajeetchoubey.github.io/inkflow/?lang=hi) or type Hindi into the editor. Choose **Match my writing** and draw क to apply the closest of 288 samples. Use **Shuffle** for another variation. The sketch stays in memory and is cleared when you close the pad.
 
-See [Akshar](akshar/) for the Devanagari stroke renderer, model training, evaluation and rebuild instructions.
+Choose **Handwritten** for Akshar v0.2 or **Classic** for the original atlas. See [Akshar](akshar/) for the Devanagari stroke renderer, model training, evaluation and rebuild instructions.
 
 ## Voice lessons
 

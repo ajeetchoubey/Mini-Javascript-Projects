@@ -1,7 +1,7 @@
-const key='inkflow-studio-v6';
-const files=['./','./index.html','./icon.svg','./app.js?v=ak1','./style.css?v=ak1','./render.js?v=ak1','./export.js?v=ak1','./model.js','./style-model.js','./match.js','./akshar.js','./akshar.txt','./akshar-credits.txt','./weights.txt','./voice.js','./timing.js','./illustrations.js','./recognizer.js','./tinyasr-license.txt','./silero-license.txt'];
+const key='inkflow-studio-v7';
+const files=['./','./index.html','./icon.svg','./app.js?v=ak2','./style.css?v=ak2','./render.js?v=ak2','./export.js?v=ak2','./model.js','./style-model.js','./match.js?v=ak2','./akshar.js?v=ak2','./akshar.txt','./glyphs.js','./glyphs.txt','./personal.js','./akshar-credits.txt','./weights.txt','./voice.js','./timing.js','./illustrations.js','./recognizer.js','./tinyasr-license.txt','./silero-license.txt'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.delete('inkflow-studio-v1'),caches.delete('inkflow-studio-v2'),caches.delete('inkflow-studio-v3'),caches.delete('inkflow-studio-v4'),caches.delete('inkflow-studio-v5')])));
+self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.delete('inkflow-studio-v1'),caches.delete('inkflow-studio-v2'),caches.delete('inkflow-studio-v3'),caches.delete('inkflow-studio-v4'),caches.delete('inkflow-studio-v5'),caches.delete('inkflow-studio-v6')])));
 self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);
   if(url.href.split('?')[0]===self.registration.scope&&url.searchParams.get('lang')==='hi')url.search='';

@@ -1,8 +1,11 @@
-import {loadAkshar} from './akshar.js';
-import {bindPad} from './match.js';
+import {bindPersonal} from './personal.js';
+let savedSamples;
+import {loadGlyphs} from './glyphs.js';
+import {loadAkshar} from './akshar.js?v=ak2';
+import {bindPad} from './match.js?v=ak2';
 import {initialize,writer} from './model.js';
-import {layout,render} from './render.js?v=ak1';
-import {download,pdf,format,record} from './export.js?v=ak1';
+import {layout,render} from './render.js?v=ak2';
+import {download,pdf,format,record} from './export.js?v=ak2';
 import {timeline} from './timing.js';
 import {setupVoice} from './voice.js';
 let take=null,sync=null,context,source,boardInk='#f6f8ef',paperInk='#2845b8',epoch=0;
@@ -30,7 +33,7 @@ const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentCol
 document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)));
 const examples=['Big dreams start\nwith small steps.','One day at a time.','Notes for tomorrow\n1. Water the plants\n2. Call a friend\n3. Start a new book','Hello, world!','Make something\nbeautiful today.'];
 const hindiExamples=['छोटे कदमों से ही\nबड़े सपने पूरे होते हैं।','शिक्षा से मिलती है\nसोचने की आज़ादी।','आज हम Physics सीखेंगे।\nविषय है गुरुत्वाकर्षण।'];
-let hindiExample=0,haveAtlas=false,showingHindi=false;
+let trained=false,hindiExample=0,haveAtlas=false,showingHindi=false;
 const palette={'Blue':'#2845b8','Black':'#202332','Violet':'#7950db','Ruby':'#e44f63','Orange':'#ef9136','Teal':'#139b80'};
 const styleSeeds=[6,5,0],text=$('text'),canvas=$('paper'),ctx=canvas.getContext('2d');
 let s,book,num=0,zoom=1,progress=1,playing=false,frame,example=0,timer,editing,busy=false;
@@ -116,8 +119,10 @@ function update(){
   document.querySelector('.speed').hidden=s.narrated;$('synced').hidden=!s.narrated;
   $('synced').textContent=take&&s.text!==take.original?'Edited':'Synced';
   $('examples').hidden=!!take;
+  $('modelChoice').value=s.glyphs?'trained':'classic';
   const hasHindi=haveAtlas&&/[\u0900-\u097f]/u.test(s.text);
   $('hindiTools').hidden=!hasHindi;
+  $('modelBox').hidden=!hasHindi||!trained;
   if(hasHindi!==showingHindi){showingHindi=hasHindi;samples()}
   active('ratios',Number(s.tall));
   $('count').textContent=text.value.length+' / 4000';
@@ -135,6 +140,7 @@ function update(){
     else if(!Object.values(palette).includes(s.ink)){b.style.setProperty('--swatch',s.ink);b.setAttribute('aria-pressed','true')}
     else{b.style.removeProperty('--swatch');b.removeAttribute('aria-pressed')}
   });
+  s.samples=savedSamples?.();
   const next=layout(s);
   const invalid=next.H>10000||next.pages.length>80;
   const fallback=next.pages.some(page=>page.strokes.some(item=>item.fallback));
@@ -157,10 +163,12 @@ function reset(){
   take=sync=null;paperInk=palette.Blue;boardInk='#f6f8ef';
   $('board').value='';$('sketch').value='none';$('emphasis').value='off';
   $('terms').value='';$('labels').value='Idea, Action, Result';
-  s={mode:0,tall:false,style:0,ink:palette.Blue,seed:styleSeeds[0],align:1,paper:1,decor:true};
+  $('modelChoice').value=trained?'trained':'classic';
+  s={glyphs:trained,mode:0,tall:false,style:0,ink:palette.Blue,seed:styleSeeds[0],align:1,paper:1,decor:true};
   example=num=hindiExample=0;zoom=1;text.value=examples[0];$('size').value=74;$('thick').value=2;$('color').value=s.ink;$('speed').value=1;update();
 }
 function bind(){
+  savedSamples=bindPersonal(update);
   setupVoice(clip=>{
     const takeBefore=take;take=clip;text.value=take.text;
     if(s.mode===1)[s.decor,s.align]=s.last;
@@ -196,10 +204,11 @@ function bind(){
     text.value=hindiExamples[hindiExample++%hindiExamples.length];
     num=0;update();
   };
+  $('modelChoice').onchange=()=>{s.glyphs=$('modelChoice').value==='trained';samples();update()};
   bindPad(({seed,style})=>{
     s.style=style;s.seed=seed;update();
     toast('Closest style applied to the page.');
-  });
+  },()=>s.glyphs);
   $('sample').onclick=()=>{if(take){toast('Remove narration before switching examples.');return}example=(example+1)%examples.length;text.value=examples[example];num=0;update()};
   $('shuffle').onclick=()=>{s.seed=(s.seed+1+Math.floor(Math.random()*999999))%1000001;update()};
   $('decor').onclick=()=>{s.decor=!s.decor;update()};
@@ -241,7 +250,7 @@ function bind(){
 }
 function samples(){
   document.querySelectorAll('#styles canvas').forEach((el,i)=>{
-    const sample=layout({text:showingHindi?'कल':'Aa',seed:styleSeeds[i],style:i,size:56,thick:2.1,align:1,paper:4,mode:0,ink:'#252638'});
+    const sample=layout({glyphs:s?.glyphs??trained,text:showingHindi?'कल':'Aa',seed:styleSeeds[i],style:i,size:56,thick:2.1,align:1,paper:4,mode:0,ink:'#252638'});
     const cx=el.getContext('2d');cx.setTransform(1,0,0,1,85-720,38-450);
     render(cx,sample,{paper:4},0);
   });
@@ -255,6 +264,8 @@ try{
     if(!pack.ok)throw Error('Missing Akshar data');
     await loadAkshar(await pack.text());
     haveAtlas=true;
+    const glyphs=await fetch('./glyphs.txt');
+    if(glyphs.ok){await loadGlyphs(await glyphs.text());trained=true}
   }catch(error){console.warn('Using system Hindi text',error)}
   samples();bind();reset();
   if(new URLSearchParams(location.search).get('lang')==='hi'){
