@@ -6,7 +6,7 @@ export function download(blob,file){
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
 // One JPEG XObject per A4 page. Calculate xref entries using byte offsets.
-export async function pdf(book,s){
+export async function pdf(book,s,draw=render){
   const buf=[],offsets=[0];let offset=0;
   function push(data){
     const bytes=typeof data==='string'?new TextEncoder().encode(data):data;
@@ -23,7 +23,7 @@ export async function pdf(book,s){
   obj(3,'<< /Length '+command.length+' >>\nstream\n'+command+'\nendstream');
   for(let i=0;i<book.pages.length;i++){
     const id=4+i*2;
-    render(ctx,book,s,i);
+    draw(ctx,book,s,i);
     const jpg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.95));
     obj(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Note '+(id+1)+' 0 R >> >> /Contents 3 0 R >>');
     offsets[id+1]=offset;

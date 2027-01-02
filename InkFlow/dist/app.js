@@ -1,11 +1,12 @@
-import {bindPersonal} from './personal.js';
+import {bindSheets} from './sheets.js';
+import {bindPersonal} from './personal.js?v=03';
 let savedSamples;
 import {loadGlyphs} from './glyphs.js';
 import {loadAkshar} from './akshar.js?v=ak2';
 import {bindPad} from './match.js?v=ak2';
 import {initialize,writer} from './model.js';
 import {layout,render} from './render.js?v=ak2';
-import {download,pdf,format,record} from './export.js?v=ak2';
+import {download,pdf,format,record} from './export.js?v=03';
 import {timeline} from './timing.js';
 import {setupVoice} from './voice.js';
 let take=null,sync=null,context,source,boardInk='#f6f8ef',paperInk='#2845b8',epoch=0;
@@ -168,7 +169,7 @@ function reset(){
   example=num=hindiExample=0;zoom=1;text.value=examples[0];$('size').value=74;$('thick').value=2;$('color').value=s.ink;$('speed').value=1;update();
 }
 function bind(){
-  savedSamples=bindPersonal(update);
+  savedSamples=bindPersonal(update,bindSheets);
   setupVoice(clip=>{
     const takeBefore=take;take=clip;text.value=take.text;
     if(s.mode===1)[s.decor,s.align]=s.last;

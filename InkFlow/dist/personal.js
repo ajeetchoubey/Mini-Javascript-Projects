@@ -39,7 +39,8 @@ export function splitRuns(token,bank){
     return result;
   });
 }
-export function bindPersonal(refresh){
+
+export function bindPersonal(refresh,bindSheets){
   const $=id=>document.getElementById(id),dialog=$('myDialog'),canvas=$('trace'),ctx=canvas.getContext('2d');
   let saved=new Map(),enabled=true;
   try{
@@ -140,5 +141,17 @@ export function bindPersonal(refresh){
     list();refresh();
   };
   list();
+  bindSheets(k=>saved.has(k),items=>{
+    const old=saved,was=enabled;
+    saved=new Map([...old,...items]);enabled=true;
+    if(saved.size>160||!store()){
+      const full=saved.size>160;
+      saved=old;enabled=was;
+      return full?'Limit of 160 samples. Select fewer letters or remove old samples.':'Storage unavailable. Free space or allow site storage.';
+    }
+    if(dialog.open){select(items.keys().next().value);setState('Samples saved to this browser.')}
+    else list();
+    refresh();
+  });
   return ()=>enabled?saved:null;
 }

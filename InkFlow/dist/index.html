@@ -32,21 +32,22 @@
   "browserRequirements": "Requires JavaScript and HTML Canvas. Video export requires MediaRecorder.",
   "inLanguage": "en",
   "offers": {"@type":"Offer","price":"0","priceCurrency":"INR"},
-  "softwareVersion": "0.2",
+  "softwareVersion": "0.3",
   "featureList": ["Personal handwriting samples", "Hindi handwriting", "Handwriting style matching", "On-device voice transcription", "Narration-synced handwriting", "Vertical lesson videos", "Handwritten text images", "Transparent PNG backgrounds", "Printable A4 notebook PDFs", "Stroke-by-stroke handwriting videos"]
 }
 </script>
-<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=ak2">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=03">
 </head><body id="studio">
 <noscript>Enable JavaScript to generate handwriting and export your notes.</noscript>
 <header>
-<div class="brand"><img src="icon.svg" alt="" width="38" height="38">InkFlow</div>
+<div class="brand"><img src="icon.svg" alt="" width="38" height="38">InkFlow <small>v0.3</small></div>
 <nav aria-label="Output mode" id="modes"><button data-i="photo" aria-pressed="true">Image</button><button data-i="book">Notebook</button><button data-i="film">Animation</button></nav>
 <div class="actions"><button id="reset" title="Reset studio" aria-label="Reset studio" data-i="reset"></button><button id="export" data-i="download" disabled><span id="action">Export PNG</span></button></div>
 </header>
 <main>
 <aside>
-<div class="voiceStrip">
+<div class="voiceStrip"><button id="openSheet" title="Print or scan a handwriting sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M3 12h18M8 8h8M8 16h5"/></svg>Scan sheet</button>
+
 <button id="voice" data-i="mic"><span id="voiceTitle">Add narration</span></button>
 <button id="detach" data-i="close" aria-label="Remove narration" title="Remove narration" hidden></button>
 </div>
@@ -69,7 +70,8 @@
 <section>
 <div class="row"><h2>Handwriting</h2><button id="shuffle" class="accent" data-i="dice">Shuffle</button></div>
 <div id="styles"><button><canvas width="170" height="76"></canvas>Natural</button><button><canvas width="170" height="76"></canvas>Slanted</button><button><canvas width="170" height="76"></canvas>Bold</button></div>
-<button id="myOpen" type="button">My handwriting <span id="myCount">Add samples</span></button>
+<p id="scanNotice" role="status" hidden></p>
+<button id="myOpen" type="button">Drawing pad <span id="myCount">Add samples</span></button>
 <label id="modelBox" class="setting" hidden>Hindi lettering · v0.2<select id="modelChoice"><option value="trained">Handwritten</option><option value="classic">Classic</option></select></label>
 <div class="row" id="hindiTools" hidden><span>Akshar · 0.2</span><button id="matchOpen" class="accent">Match my writing</button></div>
 </section>
@@ -111,7 +113,8 @@
 <h1>Free text to handwriting converter</h1>
 <p>Paste your text into InkFlow and choose Natural, Slanted or Bold handwriting. Try <strong>Shuffle</strong> for a different version of the same style. Adjust the pen thickness, ink color and size as you watch the preview.</p>
 <h2>Write in your own hand</h2>
-<p>In <strong>My handwriting</strong>, enter one word or letter and draw it with your finger, stylus or mouse. Select <strong>Save sample</strong> and close the pad. Type the same word with matching capitalization, or use a saved letter on its own. Full words take priority. A Hindi letter with a vowel mark counts as a separate unit. Save कि separately from क. You can disable your saved strokes to compare styles. Samples stay on this site in the current browser until deleted or site data is cleared.</p>
+<p>Choose <strong>Scan sheet</strong> for a printable English or Hindi alphabet. Fill in any boxes, photograph the whole page and review the detected letters. InkFlow estimates the pen path from the ink. For exact stroke order, use the drawing pad.</p>
+<p>In the <strong>Drawing pad</strong>, enter one word or letter and draw it with your finger, stylus or mouse. Select <strong>Save sample</strong> and close the pad. Type the same word with matching capitalization, or use a saved letter on its own. Full words take priority. A Hindi letter with a vowel mark counts as a separate unit. Save कि separately from क. You can disable your saved strokes to compare styles. Samples stay on this site in the current browser until deleted or site data is cleared.</p>
 <h2>Make a narrated handwriting video</h2>
 <p>Choose <strong>Add narration</strong>, select English or Hindi, then record or import audio. Press Transcribe and check the words before using the take. Keep your tab open for the first speech pack download. Speech recognition runs in your browser.</p>
 <p>In Animation, choose Landscape or Shorts. Add a chalkboard, highlight important terms or draw an animated underline. Pick a stick teacher or name the three steps in a flow diagram. Narrated videos play at the speed of your recording. You can remove narration to adjust playback speed.</p>
@@ -127,9 +130,29 @@
 <a href="#studio">Back to InkFlow</a>
 </footer>
 
+<dialog id="sheets" aria-labelledby="sheetTitle">
+<div class="row"><h2 id="sheetTitle">Scan handwriting</h2><button id="exitSheet" data-i="close" aria-label="Close scanner"></button></div>
+<p>Turn a page of your writing into reusable letters. Your photo stays on this device.</p>
+<div class="scanIntro"><svg viewBox="0 0 94 102" aria-hidden="true">
+<rect x="12" y="6" width="71" height="92" rx="5" fill="#d8d4fa"/>
+<rect x="8" y="3" width="71" height="92" rx="5" fill="white" stroke="#c5bdf6"/>
+<path d="M15 10h5v5h-5zM67 10h5v5h-5zM15 83h5v5h-5zM67 83h5v5h-5z" fill="#42368c"/>
+<path d="M25 13h28M16 24h55v52H16zM16 50h55M43 24v52" stroke="#dbd8fa" fill="none"/>
+<path d="M22 44l7-14 5 14m-9-5h8M54 32q13-3 3 5 16 3-3 7l1-14M34 58q-11-3-11 8t11 0M53 57v14q19-6 0-14" stroke="#5346c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+<div><h3>1 &nbsp; Print a practice sheet</h3>
+<div class="sheetRow"><select id="alphabet" aria-label="Practice sheet language"><option value="0">English + 0–9</option><option value="1">Hindi + ०–९</option></select><button id="getSheet" data-i="download">Get A4 PDF</button></div>
+<p>Write inside the boxes with a dark pen. Leave any you don’t need blank.</p></div></div>
+<h3>2 &nbsp; Add your filled sheet</h3>
+<p>Keep the page flat in even light. Include all four corner squares. On desktop, choose a photo from your files.</p>
+<div class="sheetRow"><button id="camera">Take photo</button><button id="upload" class="primary">Upload image</button></div>
+<input hidden type="file" id="cameraFile" accept="image/*" capture="environment"><input hidden type="file" id="uploadFile" accept="image/*">
+<p id="scanStatus" role="status"></p>
+<div id="reviewSheet" hidden><h3>3 &nbsp; Review your letters</h3><div id="letters"></div>
+<button id="importLetters" class="primary"></button></div>
+</dialog>
 <dialog id="myDialog" aria-labelledby="myTitle">
 <div class="row"><h2 id="myTitle">My handwriting</h2><button id="traceClose" aria-label="Close handwriting" data-i="close"></button></div>
-<p>Save a letter or a whole word. InkFlow will replay your strokes wherever it matches, including in videos.</p>
+<button id="fromPad" class="accent">Print or scan a handwriting sheet →</button><p>Save a letter or a whole word. InkFlow will replay your strokes wherever it matches, including in videos.</p>
 <label for="traceLabel">Letter or word</label>
 <input id="traceLabel" class="smallInput" maxlength="36" autocomplete="off" spellcheck="false" placeholder="क, नमस्ते, A or Hello">
 <div class="row"><strong id="writeTarget"></strong><button id="undoTrace">Undo</button><button id="clearTrace">Clear</button></div>
@@ -168,4 +191,4 @@
 <dialog id="confirm"><h2>Reset studio?</h2><p>This will replace your text and restore the original settings.</p><form method="dialog"><button>Cancel</button><button class="primary" value="yes">Reset</button></form></dialog>
 <dialog id="busy"><h2>Exporting animation</h2><p>Keep this tab open while your video records.</p><progress max="1" value="0"></progress><form method="dialog"><button>Cancel</button></form></dialog>
 <div id="toast" role="status" hidden></div>
-<script type="module" src="app.js?v=ak2"></script></body></html>
+<script type="module" src="app.js?v=03"></script></body></html>

@@ -8,9 +8,17 @@ A browser-based handwriting studio. Choose a style, shuffle its seed, set ink an
 - **Notebook** wraps text and exports all pages in one A4 PDF. Each page is a raster image.
 - **Animation** draws the pen paths in sequence at 1280 × 720 or 720 × 1280. The browser chooses MP4 or WebM via MediaRecorder. Recording takes place in real time. Keep the tab active until it finishes.
 
+## Scan sheet · v0.3
+
+Select **Scan sheet** to download an English or Hindi A4 template. Write with a dark pen in any of the boxes, leaving the borders and registration squares clear. Photograph the whole page in even light. On mobile, Take photo requests the rear camera where supported. Upload image also accepts an existing image. Review the extracted paths, deselect errors and select existing letters only if you want to overwrite them. Saving enables personal samples. Use Drawing pad to replace or delete individual letters.
+
+The scanner registers the corners and alphabet marks, corrects perspective, thresholds each cell and traces a thinned centreline. Stroke order is estimated. It cannot infer unseen glyphs or read arbitrary notebooks. English covers A–Z, a–z and digits. Hindi covers 44 basic letters and 10 digits. Draw additional combinations in the pad. Photos stay in memory and selected strokes use the same local store as manual samples.
+
+For browser regression checks, serve dist on port 8030, then run `python check.py` with Playwright Chromium, Pillow, pdftoppm, DejaVu Sans and Noto Sans Devanagari installed. Set CHROMIUM to a browser executable if needed. The tests use synthetic filled sheets and do not exercise a hardware camera.
+
 ## My handwriting
 
-Choose **My handwriting**, enter a letter or word, draw it in the pad and save. Type the same text to reuse the strokes in the preview and exports. Store up to 160 samples. A whole word wins over its letters. English is case sensitive. Save कि separately from क. Unsampled text uses the selected renderer. Each sample is normalized to the page size, preserving stroke order.
+Choose **Drawing pad**, enter a letter or word, draw it in the pad and save. Type the same text to reuse the strokes in the preview and exports. Store up to 160 samples. A whole word wins over its letters. English is case sensitive. Save कि separately from क. Unsampled text uses the selected renderer. Each sample is normalized to the page size, preserving stroke order.
 
 Samples persist in local storage for this browser profile and origin. Other people using that profile can see them. Avoid storing signatures or sensitive text. Select a saved entry to replace or delete it. Clearing site data removes all samples.
 
